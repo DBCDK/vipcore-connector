@@ -9,7 +9,7 @@ import dk.dbc.vipcore.exception.VipCoreException;
 import dk.dbc.vipcore.marshallers.Information;
 import dk.dbc.vipcore.marshallers.ServiceRequest;
 import dk.dbc.vipcore.marshallers.ServiceResponse;
-import org.apache.commons.collections4.map.PassiveExpiringMap;
+import dk.dbc.vipcore.ExpiringCache;
 
 import jakarta.ws.rs.client.Client;
 import java.util.concurrent.TimeUnit;
@@ -18,7 +18,7 @@ public class VipCoreServiceConnector extends VipCoreConnector {
     private static final JSONBContext jsonbContext = new JSONBContext();
 
     private static final int MAX_CACHE_AGE = 8;
-    private final PassiveExpiringMap<String, Information> serviceCache;
+    private final ExpiringCache<String, Information> serviceCache;
 
     private static final String SERVICE_PATH = "1.0/api/service";
 
@@ -33,7 +33,7 @@ public class VipCoreServiceConnector extends VipCoreConnector {
     public VipCoreServiceConnector(Client httpClient, UserAgent userAgent, String baseUrl) {
         super(httpClient, userAgent, baseUrl, VipCoreConnector.TimingLogLevel.INFO);
 
-        serviceCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        serviceCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
     }
 
     /**
@@ -46,7 +46,7 @@ public class VipCoreServiceConnector extends VipCoreConnector {
     public VipCoreServiceConnector(Client httpClient, UserAgent userAgent, String baseUrl, int cacheAge, VipCoreConnector.TimingLogLevel level) {
         super(httpClient, userAgent, baseUrl, level);
 
-        serviceCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
+        serviceCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
     }
 
     /**
@@ -58,7 +58,7 @@ public class VipCoreServiceConnector extends VipCoreConnector {
     public VipCoreServiceConnector(FailSafeHttpClient failSafeHttpClient, String baseUrl) {
         super(failSafeHttpClient, baseUrl, VipCoreConnector.TimingLogLevel.INFO);
 
-        serviceCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        serviceCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
     }
 
     /**
@@ -71,7 +71,7 @@ public class VipCoreServiceConnector extends VipCoreConnector {
     public VipCoreServiceConnector(FailSafeHttpClient failSafeHttpClient, String baseUrl, int cacheAge, VipCoreConnector.TimingLogLevel level) {
         super(failSafeHttpClient, baseUrl, level);
 
-        serviceCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
+        serviceCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
     }
 
     public Information getInformation(String agencyId) throws VipCoreException {

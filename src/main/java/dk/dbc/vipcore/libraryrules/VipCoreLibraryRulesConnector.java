@@ -10,7 +10,7 @@ import dk.dbc.vipcore.marshallers.LibraryRule;
 import dk.dbc.vipcore.marshallers.LibraryRules;
 import dk.dbc.vipcore.marshallers.LibraryRulesRequest;
 import dk.dbc.vipcore.marshallers.LibraryRulesResponse;
-import org.apache.commons.collections4.map.PassiveExpiringMap;
+import dk.dbc.vipcore.ExpiringCache;
 
 import jakarta.ws.rs.client.Client;
 import java.util.HashSet;
@@ -23,8 +23,8 @@ public class VipCoreLibraryRulesConnector extends VipCoreConnector {
     private static final JSONBContext jsonbContext = new JSONBContext();
 
     private static final int MAX_CACHE_AGE = 8;
-    private final PassiveExpiringMap<String, Set<String>> libraryRuleCache;
-    private final PassiveExpiringMap<String, LibraryRules> libraryRulesByAgencyIdCache;
+    private final ExpiringCache<String, Set<String>> libraryRuleCache;
+    private final ExpiringCache<String, LibraryRules> libraryRulesByAgencyIdCache;
 
     public enum Rule {
         AUTH_ADD_DK5_TO_PHD_ALLOWED("auth_add_dk5_to_phd"),
@@ -81,8 +81,8 @@ public class VipCoreLibraryRulesConnector extends VipCoreConnector {
     public VipCoreLibraryRulesConnector(Client httpClient, UserAgent userAgent, String baseUrl) {
         super(httpClient, userAgent, baseUrl, TimingLogLevel.INFO);
 
-        libraryRuleCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
-        libraryRulesByAgencyIdCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        libraryRuleCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        libraryRulesByAgencyIdCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
     }
 
     /**
@@ -95,8 +95,8 @@ public class VipCoreLibraryRulesConnector extends VipCoreConnector {
     public VipCoreLibraryRulesConnector(Client httpClient, UserAgent userAgent, String baseUrl, int cacheAge, TimingLogLevel level) {
         super(httpClient, userAgent, baseUrl, level);
 
-        libraryRuleCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
-        libraryRulesByAgencyIdCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
+        libraryRuleCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
+        libraryRulesByAgencyIdCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
     }
 
     /**
@@ -108,8 +108,8 @@ public class VipCoreLibraryRulesConnector extends VipCoreConnector {
     public VipCoreLibraryRulesConnector(FailSafeHttpClient failSafeHttpClient, String baseUrl) {
         super(failSafeHttpClient, baseUrl, TimingLogLevel.INFO);
 
-        libraryRuleCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
-        libraryRulesByAgencyIdCache = new PassiveExpiringMap<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        libraryRuleCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
+        libraryRulesByAgencyIdCache = new ExpiringCache<>(MAX_CACHE_AGE, TimeUnit.HOURS);
     }
 
     /**
@@ -122,8 +122,8 @@ public class VipCoreLibraryRulesConnector extends VipCoreConnector {
     public VipCoreLibraryRulesConnector(FailSafeHttpClient failSafeHttpClient, String baseUrl, int cacheAge, TimingLogLevel level) {
         super(failSafeHttpClient, baseUrl, level);
 
-        libraryRuleCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
-        libraryRulesByAgencyIdCache = new PassiveExpiringMap<>(cacheAge, TimeUnit.HOURS);
+        libraryRuleCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
+        libraryRulesByAgencyIdCache = new ExpiringCache<>(cacheAge, TimeUnit.HOURS);
     }
 
     public boolean hasFeature(int agencyId, Rule feature) throws VipCoreException {
